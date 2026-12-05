@@ -13,9 +13,15 @@ class RouteTileService : TileService() {
     private val main = Handler(Looper.getMainLooper())
 
     override fun onStartListening() {
-        qsTile?.apply {
-            label = app.bridge.current().label()
-            updateTile()
+        app.bridge.bind()
+        app.io.execute {
+            val state = app.bridge.current()
+            main.post {
+                qsTile?.apply {
+                    label = state.label()
+                    updateTile()
+                }
+            }
         }
     }
 
