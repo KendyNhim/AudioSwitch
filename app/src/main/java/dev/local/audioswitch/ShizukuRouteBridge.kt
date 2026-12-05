@@ -10,6 +10,9 @@ class ShizukuRouteBridge(context: Context) : RouteBridge {
     @Volatile
     private var service: IRouteService? = null
 
+    @Volatile
+    private var bound = false
+
     private val args = Shizuku.UserServiceArgs(ComponentName(context, RouteService::class.java))
         .daemon(false)
         .processNameSuffix("route")
@@ -23,13 +26,32 @@ class ShizukuRouteBridge(context: Context) : RouteBridge {
 
         override fun onServiceDisconnected(name: ComponentName?) {
             service = null
+            bound = false
+        }
+
+        override fun onBindingDied(name: ComponentName?) {
+            service = null
+            bound = false
         }
     }
 
     init {
-        // Shizuku not running (or not granted yet): stay unbound and degrade to UNKNOWN.
+        // Registered last so every field above exists when the sticky callback fires.
+        Shizuku.addBinderReceivedListenerSticky { bind() }
+        Shizuku.addBinderDeadListener {
+            service = null
+            bound = false
+        }
+        bind()
+    }
+
+    /** Idempotent: safe to call on every tap, permission grant, and binder arrival. */
+    @Synchronized
+    fun bind() {
+        if (bound || !Shizuku.pingBinder()) return
         try {
             Shizuku.bindUserService(args, connection)
+            bound = true
         } catch (_: Throwable) {
         }
     }

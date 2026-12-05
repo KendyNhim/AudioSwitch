@@ -2,6 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <application
+        android:name=".AudioSwitchApp"
         android:label="Audio Switch"
         android:theme="@android:style/Theme.Material.Light">
 
@@ -13,6 +14,20 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <service
+            android:name=".RouteTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_route"
+            android:label="Audio Switch"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.TILE_SERVICE_META_DATA"
+                android:resource="@xml/tile_route" />
+        </service>
 
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
