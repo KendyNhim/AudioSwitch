@@ -32,7 +32,10 @@ Separate app sound; flipping it means editing a list, which is the friction we a
 ## Decisions so far
 
 - Clean-room reimplementation. No Samsung code, resources, or signatures.
-- Primary control: Quick Settings tile (speaker ⇄ Bluetooth). Per-app screen is secondary.
+- Primary control: **press Volume Up + Volume Down together** (accessibility service
+  key filtering), with a 2-second island-style pill overlay naming the new output. The Quick
+  Settings tile stays as the one-tap alternative.
+- Per-app screen is secondary.
 - Backends behind one interface: Shizuku, root, Samsung native, unsupported.
 
 ## Answered on the device (2026-12-05)
@@ -59,6 +62,7 @@ Revers engineer/
 
 ## Next
 
-1. Approve `docs/DESIGN.md`.
-2. Write the implementation plan.
-3. Build M1: app skeleton + Shizuku UserService + tile.
+1. Decide whether the status label should refresh live while the app is in front (it only
+   refreshes in `onResume`; the pill covers the feedback meanwhile).
+2. If a ring ever needs to follow the chord, pin strategy 1 too — it costs another ~170 ms.
+3. Optional: M5 per-app volume (MediaSession strategy) per `docs/SPEC.md`.

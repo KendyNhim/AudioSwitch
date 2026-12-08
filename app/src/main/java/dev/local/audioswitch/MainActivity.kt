@@ -1,8 +1,10 @@
 package dev.local.audioswitch
 
 import android.app.Activity
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.provider.Settings
 import android.widget.Button
 import android.widget.TextView
 import rikka.shizuku.Shizuku
@@ -27,6 +29,9 @@ class MainActivity : Activity() {
             }
         }
         findViewById<Button>(R.id.setup).setOnClickListener { setup() }
+        findViewById<Button>(R.id.accessibility).setOnClickListener {
+            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        }
         Shizuku.addRequestPermissionResultListener(permissionListener)
     }
 
@@ -69,3 +74,4 @@ class MainActivity : Activity() {
         }
     }
 }
+

@@ -41,4 +41,13 @@ class RouteControllerTest {
         val bridge = Fake(RouteState.DEFAULT, ok = false)
         assertEquals(RouteState.UNKNOWN, RouteController(bridge).toggle())
     }
+
+    @Test fun `onTarget fires with the target before the route is applied`() {
+        val bridge = Fake(RouteState.DEFAULT)
+        val seen = mutableListOf<String>()
+        RouteController(bridge).toggle { target ->
+            seen += "$target applied=${bridge.applied}"
+        }
+        assertEquals(listOf("SPEAKER applied=[]"), seen)
+    }
 }

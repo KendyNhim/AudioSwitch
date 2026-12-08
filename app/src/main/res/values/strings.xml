@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accessibility_description">Press both volume keys to move media between the phone speaker and Bluetooth.</string>
+    <string name="feedback_speaker_title">Phone speaker</string>
+    <string name="feedback_speaker_text">Headset audio separated</string>
+    <string name="feedback_bluetooth_title">Bluetooth</string>
+    <string name="feedback_bluetooth_text">Headset audio restored</string>
+    <string name="feedback_unknown_title">Not switched</string>
+    <string name="feedback_unknown_text">Shizuku is not running</string>
+</resources>

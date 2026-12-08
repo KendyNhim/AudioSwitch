@@ -401,6 +401,44 @@ play/pause, launch a chosen app, toggle manner mode.
 - No `performGlobalAction` calls.
 - Guard against repeated triggering with a debounce.
 
+### 6.4 Shipped on V2366GA (device-verified 2026-12-08)
+
+- Gesture is **Volume Up + Volume Down together**, not long-press: `VolumeChordDetector`,
+  300 ms window, 600 ms debounce. Long-press/double-press from §6.1 are not shipped.
+- Keys are never consumed (`onKeyEvent` returns `false`), so normal volume still works;
+  up+down cancel out.
+- Armed only while a headset is connected: `AudioManager.getDevices(GET_DEVICES_OUTPUTS)`
+  with `TYPE_BLUETOOTH_A2DP`, `TYPE_BLE_HEADSET` or `TYPE_BLE_SPEAKER`.
+- Only **strategy 0 (media)** is pinned. Measured on device, each
+  `setPreferredDevicesForStrategy` costs ~85–190 ms, so the earlier all-strategy pin cost
+  2–4 s per switch and also dragged ringtone, alarm and notifications to the speaker.
+  Media-only plus one read to decide the target lands at ~0.7–1 s per switch.
+- Feedback is a dark pill above the navigation bar (accessibility overlay, 2 s), styled
+  after OriginOS' own floating toast: icon in a light circle, title, subtitle. It is drawn
+  before the route is applied, so the toggle looks instant while audioserver reconfigures.
+  No notification and no `POST_NOTIFICATIONS` permission.
+- Evidence: physical chord → `dumpsys audio` shows strategy 0 pinned to `type:speaker`,
+  `media.audio_flinger` `Output devices: 0x2`; A2DP stays `STATE_CONNECTED`. Reverse chord
+  clears the pin and the app reads "Automatic".
+- The first switch after a reboot, reinstall or Shizuku restart is slower: the user service
+  process has to start and `current()` waits up to 500 ms for the binder before giving up.
+- vivo's volume panel is a `BriefDialog` window owned by **`com.vivo.systemuiplugin`**, not
+  `com.android.systemui`, and it is absent from `dumpsys window windows` (only
+  `AccessibilityWindowInfo` sees it). Any future panel-anchored overlay must accept both
+  packages — the earlier floating-button design was dropped for the chord instead.
+- Origin Island has no public third-party API: island state lives in system settings
+  (`island_state_json`, `current_island_state`) and vivo's own notifications carry private
+  extras (`vivoPublicNotification`). The pill imitates the island's look instead; both states
+  were captured on device (speaker icon + "Phone speaker / Headset audio separated", headset
+  icon + "Bluetooth / Headset audio restored").
+- `settings put secure enabled_accessibility_services` with short-form component names is
+  silently reverted by AMS on this ROM; enable through Settings (it stores full names).
+- The activity's status line only refreshes in `onResume`, so a chord pressed while the
+  app is in front leaves the old label until the next resume. The pill is the intended
+  feedback; the label catches up on resume.
+- Synthetic key events (`adb shell input keyevent 24 25`) do **not** reach the accessibility
+  key filter, so the chord can only be tested by hand on the device.
+
 ---
 
 ## 7. Custom vibration

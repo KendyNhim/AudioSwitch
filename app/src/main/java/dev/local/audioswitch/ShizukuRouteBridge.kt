@@ -4,6 +4,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.ServiceConnection
 import android.os.IBinder
+import java.util.concurrent.Executors
 import rikka.shizuku.Shizuku
 
 class ShizukuRouteBridge(context: Context) : RouteBridge {
@@ -12,6 +13,9 @@ class ShizukuRouteBridge(context: Context) : RouteBridge {
 
     @Volatile
     private var bound = false
+
+    /** bindUserService blocks while the user service starts; never on the main thread. */
+    private val binder = Executors.newSingleThreadExecutor()
 
     private val args = Shizuku.UserServiceArgs(ComponentName(context, RouteService::class.java))
         .daemon(false)
@@ -36,34 +40,42 @@ class ShizukuRouteBridge(context: Context) : RouteBridge {
     }
 
     init {
-        // Registered last so every field above exists when the sticky callback fires.
+        bind()
+        // Registered after bind() so sticky callback sees binder ready.
         Shizuku.addBinderReceivedListenerSticky { bind() }
         Shizuku.addBinderDeadListener {
             service = null
             bound = false
         }
-        bind()
     }
 
     /** Idempotent: safe to call on every tap, permission grant, and binder arrival. */
     @Synchronized
     fun bind() {
-        if (bound || !Shizuku.pingBinder()) return
-        try {
-            Shizuku.bindUserService(args, connection)
-            bound = true
-        } catch (_: Throwable) {
+        binder.execute {
+            if (bound || !Shizuku.pingBinder()) return@execute
+            try {
+                Shizuku.bindUserService(args, connection)
+                bound = true
+            } catch (_: Throwable) {
+            }
         }
     }
 
-    override fun current(): RouteState = try {
-        when (service?.state) {
-            0 -> RouteState.DEFAULT
-            1 -> RouteState.SPEAKER
-            else -> RouteState.UNKNOWN
+    override fun current(): RouteState {
+        // Cold start: the user service binds ~1s after this is first read, and unbound
+        // must not be mistaken for "Shizuku missing". Never called on the main thread.
+        var tries = 0
+        while (service == null && tries++ < 5) Thread.sleep(100)
+        return try {
+            when (service?.state) {
+                0 -> RouteState.DEFAULT
+                1 -> RouteState.SPEAKER
+                else -> RouteState.UNKNOWN
+            }
+        } catch (_: Throwable) {
+            RouteState.UNKNOWN
         }
-    } catch (_: Throwable) {
-        RouteState.UNKNOWN
     }
 
     override fun apply(target: RouteState): Boolean = try {
