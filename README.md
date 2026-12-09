@@ -3,31 +3,33 @@
 One gesture moves phone media between the phone speaker and the connected Bluetooth
 headset, without disconnecting the headset.
 
+**[Download the APK](https://github.com/KendyNhim/AudioSwitch/releases/latest/download/app-debug.apk)** ·
+[Install](#install) · Android 12+, no root.
+
 ## Requirements
 
 - Android 12+ (built and tested on vivo V2366GA, OriginOS 7.0, Android 17).
 - **Shizuku** running. Started once over wireless debugging; no root.
-- The **Audio switch keys** accessibility service enabled
-  (Settings > Accessibility > Downloaded services > Audio switch keys).
+- The **Audio switch keys** accessibility service enabled (steps under [Install](#install)).
 
 ## Install
 
-There is no store listing; the APK comes from this repo.
+**On the phone, no PC.** Tap
+[**download app-debug.apk**](https://github.com/KendyNhim/AudioSwitch/releases/latest/download/app-debug.apk)
+(2.4 MB), or open the [latest release](https://github.com/KendyNhim/AudioSwitch/releases/latest)
+page and pick the APK there. When the download finishes, tap it in the notification shade.
+If Android blocks it, allow your browser under Settings > Apps > special access >
+Install unknown apps, then tap the file again.
 
-**On the phone, no PC.** Open the repo's *Releases* page in the phone browser, download
-`app-debug.apk`, and tap it in the notification bar. When asked, allow that browser to
-install unknown apps (Settings > Apps > special access > Install unknown apps). The repo is
-private, so sign in to GitHub first.
-
-**From a PC (recommended).** Build the APK as described under [Build](#build), plug the
-phone in with USB debugging on, then:
+**From a PC.** Build the APK as described under [Build](#build), plug the phone in with USB
+debugging on, then:
 
 ```powershell
 adb install -r app\build\outputs\apk\debug\app-debug.apk
 ```
 
-`adb install` skips the unknown-sources prompt and is the only route that survives
-OriginOS' installer warnings without extra taps.
+The release APK is debug-signed. Installing a build signed with a different key over it will
+be refused; uninstall first.
 
 **Once, before the chord works**
 
