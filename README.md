@@ -10,6 +10,35 @@ headset, without disconnecting the headset.
 - The **Audio switch keys** accessibility service enabled
   (Settings > Accessibility > Downloaded services > Audio switch keys).
 
+## Install
+
+There is no store listing; the APK comes from this repo.
+
+**On the phone, no PC.** Open the repo's *Releases* page in the phone browser, download
+`app-debug.apk`, and tap it in the notification bar. When asked, allow that browser to
+install unknown apps (Settings > Apps > special access > Install unknown apps). The repo is
+private, so sign in to GitHub first.
+
+**From a PC (recommended).** Build the APK as described under [Build](#build), plug the
+phone in with USB debugging on, then:
+
+```powershell
+adb install -r app\build\outputs\apk\debug\app-debug.apk
+```
+
+`adb install` skips the unknown-sources prompt and is the only route that survives
+OriginOS' installer warnings without extra taps.
+
+**Once, before the chord works**
+
+1. Install **Shizuku** from the Play Store, open *Start via wireless debugging* and pair it
+   with the phone's own debugging port. No root, no PC needed after this.
+2. Open **Audio Switch** and allow Shizuku access when it asks.
+3. Enable the key listener: Settings > Accessibility > Downloaded services >
+   **Audio switch keys** > on.
+
+Shizuku must be started again after each reboot; the app itself needs nothing further.
+
 ## Use
 
 1. Open the app once and grant Shizuku access.
@@ -39,8 +68,7 @@ The chord does nothing while no Bluetooth headset is connected. The Quick Settin
 .\gradlew.bat testDebugUnitTest assembleDebug
 ```
 
-The APK lands in `app\build\outputs\apk\debug\app-debug.apk`, then
-`adb install -r app\build\outputs\apk\debug\app-debug.apk`.
+The APK lands in `app\build\outputs\apk\debug\app-debug.apk`. See [Install](#install).
 
 ## Fallback without the app
 
