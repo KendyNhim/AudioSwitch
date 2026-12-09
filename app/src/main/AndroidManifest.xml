@@ -7,6 +7,7 @@
 
     <application
         android:name=".AudioSwitchApp"
+        android:icon="@mipmap/ic_launcher"
         android:label="Audio Switch"
         android:theme="@android:style/Theme.Material.Light">
 
@@ -31,19 +32,6 @@
             <meta-data
                 android:name="android.service.quicksettings.TILE_SERVICE_META_DATA"
                 android:resource="@xml/tile_route" />
-        </service>
-
-        <service
-            android:name=".VolumeKeyService"
-            android:exported="true"
-            android:label="Audio switch keys"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
-            <intent-filter>
-                <action android:name="android.accessibilityservice.AccessibilityService" />
-            </intent-filter>
-            <meta-data
-                android:name="android.accessibilityservice"
-                android:resource="@xml/accessibility_service" />
         </service>
 
         <provider

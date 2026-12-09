@@ -403,6 +403,9 @@ play/pause, launch a chosen app, toggle manner mode.
 
 ### 6.4 Shipped on V2366GA (device-verified 2026-12-08)
 
+> Superseded by §6.5: the accessibility service and the pill described below no longer exist.
+> Kept as the record of what was measured before the move.
+
 - Gesture is **Volume Up + Volume Down together**, not long-press: `VolumeChordDetector`,
   300 ms window, 600 ms debounce. Long-press/double-press from §6.1 are not shipped.
 - Keys are never consumed (`onKeyEvent` returns `false`), so normal volume still works;
@@ -438,6 +441,58 @@ play/pause, launch a chosen app, toggle manner mode.
   feedback; the label catches up on resume.
 - Synthetic key events (`adb shell input keyevent 24 25`) do **not** reach the accessibility
   key filter, so the chord can only be tested by hand on the device.
+
+### 6.5 Chord moved out of accessibility (device-verified 2026-12-09)
+
+The bank app on the same phone refused to open while an enabled accessibility service with
+`flagRequestFilterKeyEvents` existed (a banking-trojan profile). The chord was moved into the
+Shizuku **user service** process, which already runs as uid 2000, and the accessibility
+service was deleted.
+
+- Probe (`KeyProbe`, since removed) ran as `uid=2000` and opened **all 12** `/dev/input/event*`
+  read-only with no permission errors. `sendevent` is denied, so events cannot be grabbed or
+  injected — only observed, which is exactly what the chord needs.
+- vivo splits the keys across devices: `KEY_VOLUMEUP` arrives on `gpio-keys` (`event0`),
+  `KEY_VOLUMEDOWN` on `pmic_resin` (`event2`). Hence **one** `VolumeChordDetector` fed by every
+  device thread, not one detector per device.
+- Records are 24-byte `input_event` (64-bit: `timeval` 16 + type 2 + code 2 + value 4); only
+  `EV_KEY` with codes 114/115 and `value != 0` is forwarded.
+- `adb shell input keyevent 24/25` never appears in `/dev/input` (framework-level injection),
+  so the physical keys are the only path — same as the probe result above.
+- First shippable build failed on a unit mismatch: `/dev/input` reports **Linux** codes
+  114/115, `VolumeChordDetector` compares **Android** codes 25/24, so the chord never fired.
+  `InputKeys.keyCode` now does that translation in one place, and the unit test pins both
+  directions of the mapping.
+- The old "only with a headset connected" guard is direction-aware here. `mediaOnBluetooth()`
+  (via `AudioSystem.getDevicesForAttributes(USAGE_MEDIA)`) is checked **only** before pinning
+  to the speaker. After the pin, the media devices list *is* the speaker, so a symmetric guard
+  blocked the way back — measured on device: `chord, headset=false` on every reverse press
+  until the guard was split by direction. Unpinning always goes through.
+- Feedback is deliberately **none**: no overlay and no notification. A notification was tried
+  and dropped on 2026-12-09 — the callback came from the app process, so it only ever appeared
+  while the app was alive, which is exactly the case it was not needed for. Removing it also
+  removed `POST_NOTIFICATIONS`, the binder listener and the last reason for the app process to
+  be involved in a chord at all.
+- Lifetime is better than the accessibility service had, not worse. The user service runs as
+  uid 2000, so `am force-stop dev.local.audioswitch` does **not** touch it: measured after
+  force-stop, the `:route` process still held all 12 `keys-event*` threads and `route-toggle`.
+  Only stopping Shizuku ends it, because that kills the parent shell process.
+- Manifest after the move requests exactly one permission, `moe.shizuku.manager.permission.API_V23`,
+  and declares no accessibility service. Device check the same day: ACLEDA
+  (`com.domain.acledabankqr`) reached its own permission prompt and ABA iBank
+  (`com.paygo24.ibank`) loaded its full dashboard with no vivo warning — both previously
+  refused to open.
+- Works on the **lock screen and with the screen off**, user-verified 2026-12-09. Nothing in
+  the path touches an activity or an overlay: the keys arrive in `/dev/input`, the toggle runs
+  in the shell process, and the audio write goes through `IAudioService`. Not machine-verifiable
+  here for the reason above — synthetic keys bypass `/dev/input`, so only a physical press counts.
+- Only **one** shell service may read the keys. Shizuku starts a second `:route` when the app
+  relaunches after a `force-stop` and does not always retire the first; measured with two live
+  processes, both holding 12 reader threads. Two detectors meant one press toggled twice ~0.4 s
+  apart and the pin went back where it started — silent, no error. `RouteService` now takes an
+  advisory `FileLock` on `/data/local/tmp/audioswitch-chord.lock` and only the holder starts
+  `InputKeys`; re-measured after a relaunch, the duplicate came up with **0** reader threads.
+  The kernel releases the lock if the holder dies, so no stale-file cleanup is ever needed.
 
 ---
 

@@ -12,6 +12,9 @@ object AudioStrategy {
     private const val ROLE_OUTPUT = 2
     private const val TYPE_BUILTIN_SPEAKER = 2
 
+    // A2DP, BLE headset, BLE speaker.
+    private val HEADSET_TYPES = setOf(8, 26, 27)
+
     // Strategy 0 (media) only. Measured on V2366GA: each strategy write costs
     // ~170 ms, so pinning the other ten took ~2 s and dragged ringtone, alarm and
     // notifications to the speaker as well.
@@ -42,8 +45,28 @@ object AudioStrategy {
         false
     }
 
-    fun current(): RouteState = try {
-        val iface = iface()
+    /**
+     * True when media is currently going to a Bluetooth output. Used only before
+     * pinning to the speaker: a pin left behind with no headset silences the next
+     * headset connected. Unpinning is always allowed, which is why this must not
+     * gate the other direction — once pinned, the media devices list is the speaker.
+     *
+     * Cannot tell = true, so a reflection mismatch on another ROM never blocks.
+     */
+    fun mediaOnBluetooth(): Boolean = try {
+        val devices = Class.forName("android.media.AudioSystem")
+            .getMethod(
+                "getDevicesForAttributes",
+                Class.forName("android.media.AudioAttributes"),
+                Boolean::class.java,
+            )
+            .invoke(null, mediaAttributes(), false) as? List<*>
+        devices?.any { type(it) in HEADSET_TYPES } ?: true
+    } catch (_: Throwable) {
+        true
+    }
+
+    fun current(): RouteState = try {        val iface = iface()
         val svc = audioService() ?: return RouteState.UNKNOWN
         val value = read(iface, svc, STRATEGY_MEDIA)
         when {
@@ -56,6 +79,13 @@ object AudioStrategy {
     }
 
     private fun iface(): Class<*> = Class.forName("android.media.IAudioService")
+
+    /** USAGE_MEDIA attributes, built reflectively because AudioManager is not around here. */
+    private fun mediaAttributes(): Any {
+        val builder = Class.forName("android.media.AudioAttributes\$Builder").getConstructor().newInstance()
+        builder.javaClass.getMethod("setUsage", Int::class.java).invoke(builder, 1)
+        return builder.javaClass.getMethod("build").invoke(builder)
+    }
 
     private fun audioService(): Any? {
         val sm = Class.forName("android.os.ServiceManager")

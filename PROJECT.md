@@ -32,9 +32,12 @@ Separate app sound; flipping it means editing a list, which is the friction we a
 ## Decisions so far
 
 - Clean-room reimplementation. No Samsung code, resources, or signatures.
-- Primary control: **press Volume Up + Volume Down together** (accessibility service
-  key filtering), with a 2-second island-style pill overlay naming the new output. The Quick
-  Settings tile stays as the one-tap alternative.
+- Primary control: **press Volume Up + Volume Down together**, switching media between the
+  speaker and the headset with no on-screen feedback. The Quick Settings tile stays as the
+  one-tap alternative.
+- Chord detection runs in the Shizuku user service (`/dev/input`, uid 2000) — not an
+  accessibility service. Changed 2026-12-09: the bank app refused to open while an enabled
+  accessibility service with key filtering was present. See `docs/SPEC.md` §6.5.
 - Per-app screen is secondary.
 - Backends behind one interface: Shizuku, root, Samsung native, unsupported.
 - Published as a **public** GitHub repo, `KendyNhim/AudioSwitch`, MIT licence, with

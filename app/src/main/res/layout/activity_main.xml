@@ -27,13 +27,6 @@
         android:layout_marginTop="8dp"
         android:text="Shizuku setup" />
 
-    <Button
-        android:id="@+id/accessibility"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="Volume keys setup" />
-
     <TextView
         android:id="@+id/shizuku_note"
         android:layout_width="match_parent"

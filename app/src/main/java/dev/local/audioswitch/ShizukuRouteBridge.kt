@@ -21,7 +21,7 @@ class ShizukuRouteBridge(context: Context) : RouteBridge {
         .daemon(false)
         .processNameSuffix("route")
         .debuggable(false)
-        .version(1)
+        .version(5)
 
     private val connection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {

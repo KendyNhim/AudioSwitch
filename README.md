@@ -10,7 +10,7 @@ headset, without disconnecting the headset.
 
 - Android 12+ (built and tested on vivo V2366GA, OriginOS 7.0, Android 17).
 - **Shizuku** running. Started once over wireless debugging; no root.
-- The **Audio switch keys** accessibility service enabled (steps under [Install](#install)).
+- No accessibility service and no notification permission are needed.
 
 ## Install
 
@@ -36,8 +36,6 @@ be refused; uninstall first.
 1. Install **Shizuku** from the Play Store, open *Start via wireless debugging* and pair it
    with the phone's own debugging port. No root, no PC needed after this.
 2. Open **Audio Switch** and allow Shizuku access when it asks.
-3. Enable the key listener: Settings > Accessibility > Downloaded services >
-   **Audio switch keys** > on.
 
 Shizuku must be started again after each reboot; the app itself needs nothing further.
 
@@ -45,9 +43,13 @@ Shizuku must be started again after each reboot; the app itself needs nothing fu
 
 1. Open the app once and grant Shizuku access.
 2. Connect the Bluetooth headset and press **Volume Up and Volume Down together**.
-3. Media moves to the phone speaker and a dark pill above the navigation bar says where
-   it went and shows a speaker or headset icon for two seconds.
+3. Media moves to the phone speaker. There is no on-screen confirmation — the change is
+   audible, and the volume panel is unchanged.
 4. Press both again to move media back to the headset.
+
+The chord works **on the lock screen and with the screen off**, because the keys are read by the
+shell process and nothing in the path needs an unlocked UI. Pressing a volume key wakes the
+device, so the first press after a long sleep can wake the screen as well as switch.
 
 The chord does nothing while no Bluetooth headset is connected. The Quick Settings tile
 (app name: Audio Switch) does the same thing with one tap.
@@ -56,9 +58,13 @@ The chord does nothing while no Bluetooth headset is connected. The Quick Settin
 
 - **Media only.** Calls, ringtone and alarms are never touched: only strategy 0 (media) is
   pinned. Call audio stays on the headset for the same reason.
-- Shizuku must be running; otherwise the pill says "Not switched / Shizuku is not running".
-- OriginOS' Origin Island has no public API for third-party apps, so the pill is an
-  accessibility overlay drawn in the island's style, not the island itself.
+- Shizuku must be running, and the app opened once after each Shizuku start so the shell service
+  exists. After that the chord keeps working even when Android kills the app — measured with
+  `am force-stop`: the shell process (uid 2000) and its key readers survive. With Shizuku off
+  the chord does nothing at all and says nothing — there is no service left to report it.
+- There is no on-screen confirmation: the switch is audible only.
+- No accessibility service and no overlay are used: the volume keys are read from `/dev/input`
+  by the shell process Shizuku already runs for the audio switch.
 - Shizuku will show up in the system's *Running services* list while it is running. The
   minutes shown there are uptime, not battery used; stopping Shizuku disables the switch.
 - The first switch after a reboot, a reinstall or a Shizuku restart is slower (the shell
