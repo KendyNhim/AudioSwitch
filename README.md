@@ -33,8 +33,21 @@ The chord does nothing while no Bluetooth headset is connected. The Quick Settin
 - The first switch after a reboot, a reinstall or a Shizuku restart is slower (the shell
   service has to start). Later switches take roughly 0.7–1 s.
 
+## Build
+
+```powershell
+.\gradlew.bat testDebugUnitTest assembleDebug
+```
+
+The APK lands in `app\build\outputs\apk\debug\app-debug.apk`, then
+`adb install -r app\build\outputs\apk\debug\app-debug.apk`.
+
 ## Fallback without the app
 
 `probe/Route.java` is the shell-side probe used to prove the routing calls. Build it with
 `javac`/`d8` and run it through `app_process` as the shell user; commands include
 `status`, `speaker`, `clear`, `call-on`, `call-off`, `telecom-speaker`.
+
+## Licence
+
+MIT — see [LICENSE](LICENSE).
