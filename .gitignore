@@ -3,6 +3,8 @@
 build/
 local.properties
 .superpowers/
+docs/superpowers/
+AGENTS.md
 out/
 *.iml
 .idea/
