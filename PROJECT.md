@@ -37,6 +37,9 @@ Separate app sound; flipping it means editing a list, which is the friction we a
   Settings tile stays as the one-tap alternative.
 - Per-app screen is secondary.
 - Backends behind one interface: Shizuku, root, Samsung native, unsupported.
+- Published as a **private** GitHub repo, `KendyNhim/AudioSwitch`, MIT licence. F-Droid/GitHub
+  is the intended channel if it ever goes public; Play's policy on `canRequestFilterKeyEvents`
+  for non-accessibility use is the blocker.
 
 ## Answered on the device (2026-12-05)
 
@@ -66,3 +69,5 @@ Revers engineer/
    refreshes in `onResume`; the pill covers the feedback meanwhile).
 2. If a ring ever needs to follow the chord, pin strategy 1 too — it costs another ~170 ms.
 3. Optional: M5 per-app volume (MediaSession strategy) per `docs/SPEC.md`.
+4. Flip `KendyNhim/AudioSwitch` to public and set the default branch (`feat/audio-output-switch`
+   is currently it) when the docs are ready for strangers.
